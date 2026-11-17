@@ -1809,6 +1809,25 @@ gpt_partition_get_type_uuid (const PedPartition *part)
   return buf;
 }
 
+
+static int
+gpt_partition_set_uuid (PedPartition *part, const uint8_t *uuid)
+{
+  GPTPartitionData *gpt_part_data = part->disk_specific;
+
+  efi_guid_t* part_uuid = &gpt_part_data->uuid;
+  memcpy(part_uuid, uuid, sizeof (efi_guid_t));
+
+  /* part_uuid is always LE, while uint8_t is always kind of BE */
+
+  part_uuid->time_low = PED_SWAP32(part_uuid->time_low);
+  part_uuid->time_mid = PED_SWAP16(part_uuid->time_mid);
+  part_uuid->time_hi_and_version = PED_SWAP16(part_uuid->time_hi_and_version);
+
+  return 1;
+}
+
+
 static uint8_t*
 gpt_partition_get_uuid (const PedPartition *part)
 {
@@ -1926,6 +1945,7 @@ static PedDiskOps gpt_disk_ops =
   partition_get_type_id:	NULL,
   partition_set_type_uuid:	gpt_partition_set_type_uuid,
   partition_get_type_uuid:	gpt_partition_get_type_uuid,
+  partition_set_uuid:	        gpt_partition_set_uuid,
   partition_get_uuid:		gpt_partition_get_uuid,
   disk_set_flag:		gpt_disk_set_flag,
   disk_get_flag:		gpt_disk_get_flag,

@@ -178,6 +178,7 @@ static const char* device_msg =       N_("DEVICE is usually /dev/hda or /dev/sda
 static const char* name_msg =         N_("NAME is any word you want\n");
 static const char* type_msg =         N_("TYPE_ID is a value between 0x01 and 0xff, "
                 "TYPE_UUID is a UUID\n");
+static const char* uuid_msg =         N_("UUID is a UUID\n");
 
 static const char* copyright_msg = N_(
 "Copyright (C) 1998 - 2006 Free Software Foundation, Inc.\n"
@@ -1013,6 +1014,60 @@ error_free_input:
 error:
         return 0;
 }
+
+static int
+do_partition_uuid (PedDevice** dev, PedDisk** diskp)
+{
+        if (!*diskp)
+                *diskp = ped_disk_new (*dev);
+        if (!*diskp)
+                goto error;
+
+        if (!ped_disk_type_check_feature((*diskp)->type, PED_DISK_TYPE_PARTITION_UUID)) {
+                ped_exception_throw (PED_EXCEPTION_ERROR, PED_EXCEPTION_CANCEL,
+                                     _("%s disk labels do not support partition uuid."),
+                                     (*diskp)->type->name);
+                goto error;
+        }
+
+        PedPartition* part = NULL;
+        if (!command_line_get_partition (_("Partition number?"), *diskp, &part))
+                goto error;
+
+        uint8_t* part_uuid = ped_partition_get_uuid (part);
+        if (!part_uuid)
+                goto error;
+
+        static char buf[UUID_STR_LEN];
+        uuid_unparse_lower (part_uuid, buf);
+        free (part_uuid);
+
+        char* input = command_line_get_word (_("Partition uuid?"), buf, NULL, 0);
+        if (!input)
+                goto error;
+
+        uuid_t tmp;
+        if (uuid_parse (input, tmp) != 0 || uuid_is_null (tmp)) {
+                ped_exception_throw (PED_EXCEPTION_ERROR, PED_EXCEPTION_CANCEL,
+                                     _("Invalid uuid."));
+                goto error_free_input;
+        }
+
+        if (!ped_partition_set_uuid (part, tmp))
+                goto error_free_input;
+
+        free (input);
+
+        if (!ped_disk_commit (*diskp))
+                goto error;
+        return 1;
+
+error_free_input:
+        free (input);
+error:
+        return 0;
+}
+
 
 static char*
 partition_print_flags (PedPartition const *part)
@@ -2512,9 +2567,17 @@ command_register (commands, command_create (
         str_list_create_unique ("type", _("type"), NULL),
         do_type,
         str_list_create (
-_("type NUMBER TYPE-ID or TYPE-UUID         type set TYPE-ID or TYPE-UUID of partition NUMBER"),
+_("type NUMBER TYPE-ID or TYPE-UUID         set TYPE-ID or TYPE-UUID of partition NUMBER"),
 NULL),
         str_list_create (_(number_msg), _(type_msg), NULL), 1));
+
+command_register (commands, command_create (
+        str_list_create_unique ("uuid", _("uuid"), NULL),
+        do_partition_uuid,
+        str_list_create (
+_("uuid NUMBER UUID                         set UUID of partition NUMBER"),
+NULL),
+        str_list_create (_(number_msg), _(uuid_msg), NULL), 1));
 
 command_register (commands, command_create (
         str_list_create_unique ("unit", _("unit"), NULL),

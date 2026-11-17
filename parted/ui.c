@@ -1679,7 +1679,8 @@ non_interactive_mode (PedDevice** dev, PedDisk **disk, Command* cmd_list[],
                 if (!word)
                         break;
 
-                cmd = command_get (commands, word);
+                /* keep compatibility of abbreviation "u" for "unit" and not "uuid" */
+                cmd = command_get (commands, strcmp (word, "u") == 0 ? "unit" : word);
                 free (word);
                 if (!cmd) {
                         help_msg ();

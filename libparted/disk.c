@@ -1680,6 +1680,24 @@ ped_partition_get_type_uuid (const PedPartition *part)
 }
 
 /**
+ * Set the part-uuid of the partition \p part. This will only work if the disk label
+ * supports it.
+ */
+int
+ped_partition_set_uuid (PedPartition *part, const uint8_t* uuid)
+{
+        PED_ASSERT (part != NULL);
+        PED_ASSERT (part->disk != NULL);
+        PED_ASSERT (ped_partition_is_active (part));
+
+        if (!_assert_partition_uuid_feature (part->disk->type))
+                return 0;
+
+        PED_ASSERT (part->disk->type->ops->partition_set_uuid != NULL);
+        return part->disk->type->ops->partition_set_uuid (part, uuid);
+}
+
+/**
  * Get the uuid of the partition \p part. This will only work if the disk label
  * supports it.
  */

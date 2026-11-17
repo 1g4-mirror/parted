@@ -39,7 +39,7 @@ extern Command* command_create (const StrList* names,
 extern void command_destroy (Command* cmd);
 void command_register (Command** list, Command* cmd);
 
-extern Command* command_get (Command** list, char* name);
+extern Command* command_get (Command** list, const char* name);
 extern StrList* command_get_names (Command** list);
 extern void command_print_summary (Command* cmd);
 extern void command_print_help (Command* cmd);

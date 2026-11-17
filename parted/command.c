@@ -72,7 +72,7 @@ command_register (Command** list, Command* cmd)
 }
 
 Command*
-command_get (Command** list, char* name)
+command_get (Command** list, const char* name)
 {
 	int		i;
 	int		partial_match = -1;
