@@ -44,6 +44,8 @@ TESTS = \
   t0901-type-gpt-invalid.sh \
   t0910-type-dos.sh \
   t0911-type-dos-invalid.sh \
+  t0920-uuid-gpt.sh \
+  t0921-uuid-gpt-reproducible.sh \
   t1100-busy-label.sh \
   t1101-busy-partition.sh \
   t1102-loop-label.sh \
