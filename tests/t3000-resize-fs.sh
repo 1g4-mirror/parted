@@ -86,6 +86,9 @@ for fs_type in $FSTYPES; do
   # create the file system
   $mkfs_cmd ${dev}1 || fail=1
 
+  # Make sure the partition is there
+  wait_for_dev_to_appear_ ${dev}1
+
   # create 500 deep directory tree with longest name 4000 characters
   # to catch core dump in libparted/fs/r/fat/count.c flag_traverse_dir()
   # overflowing 512 byte file_name local buffer.
