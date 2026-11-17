@@ -231,7 +231,10 @@ struct _PedDiskOps {
         int (*disk_is_flag_available) (
                 const PedDisk *disk,
                 PedDiskFlag flag);
+
+        int (*disk_set_uuid) (PedDisk* disk, const uint8_t* uuid);
         uint8_t* (*disk_get_uuid) (const PedDisk* disk);
+
         /** \todo add label guessing op here */
 
         /* partition operations */
@@ -337,6 +340,7 @@ extern int ped_disk_set_flag(PedDisk *disk, PedDiskFlag flag, int state);
 extern int ped_disk_get_flag(const PedDisk *disk, PedDiskFlag flag);
 extern int ped_disk_is_flag_available(const PedDisk *disk, PedDiskFlag flag);
 
+extern int ped_disk_set_uuid (PedDisk* disk, const uint8_t* uuid);
 extern uint8_t* ped_disk_get_uuid (const PedDisk* disk);
 
 extern const char *ped_disk_flag_get_name(PedDiskFlag flag);

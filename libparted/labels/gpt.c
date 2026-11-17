@@ -1578,6 +1578,25 @@ gpt_disk_is_flag_available(const PedDisk *disk, PedDiskFlag flag)
     }
 }
 
+
+static int
+gpt_disk_set_uuid (PedDisk *disk, const uint8_t *uuid)
+{
+  GPTDiskData *gpt_disk_data = disk->disk_specific;
+
+  efi_guid_t* disk_uuid = &gpt_disk_data->uuid;
+  memcpy(disk_uuid, uuid, sizeof (efi_guid_t));
+
+  /* disk_uuid is always LE, while uint8_t is always kind of BE */
+
+  disk_uuid->time_low = PED_SWAP32(disk_uuid->time_low);
+  disk_uuid->time_mid = PED_SWAP16(disk_uuid->time_mid);
+  disk_uuid->time_hi_and_version = PED_SWAP16(disk_uuid->time_hi_and_version);
+
+  return 1;
+}
+
+
 static uint8_t*
 gpt_disk_get_uuid (const PedDisk *disk)
 {
@@ -1911,6 +1930,7 @@ static PedDiskOps gpt_disk_ops =
   disk_set_flag:		gpt_disk_set_flag,
   disk_get_flag:		gpt_disk_get_flag,
   disk_is_flag_available:	gpt_disk_is_flag_available,
+  disk_set_uuid:		gpt_disk_set_uuid,
   disk_get_uuid:		gpt_disk_get_uuid,
 
   PT_op_function_initializers (gpt)

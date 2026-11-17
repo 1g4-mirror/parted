@@ -907,6 +907,22 @@ _assert_disk_uuid_feature (const PedDiskType* disk_type)
 }
 
 /**
+ * Set the uuid of the disk \p disk. This will only work if the disk label
+ * supports it.
+ */
+int
+ped_disk_set_uuid (PedDisk *disk, const uint8_t* uuid)
+{
+        PED_ASSERT (disk != NULL);
+
+        if (!_assert_disk_uuid_feature (disk->type))
+                return 0;
+
+        PED_ASSERT (disk->type->ops->disk_set_uuid != NULL);
+        return disk->type->ops->disk_set_uuid (disk, uuid);
+}
+
+/**
  * Get the uuid of the disk \p disk. This will only work if the disk label
  * supports it.
  */

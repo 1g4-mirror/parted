@@ -161,6 +161,7 @@ static const char* number_msg = N_(
 static const char* label_type_msg_start = N_("LABEL-TYPE is one of: ");
 static const char* flag_msg_start =   N_("FLAG is one of: ");
 static const char* disk_flag_msg_start =   N_("FLAG is one of: ");
+static const char* disk_uuid_msg =    N_("UUID is a UUID\n");
 static const char* unit_msg_start =   N_("UNIT is one of: ");
 static const char* min_or_opt_msg = N_("desired alignment: minimum or optimal");
 static const char* part_type_msg =    N_("PART-TYPE is one of: primary, logical, "
@@ -2066,6 +2067,57 @@ error:
   return 0;
 }
 
+
+static int
+do_disk_uuid(PedDevice** dev, PedDisk** diskp)
+{
+        if (!*diskp)
+                *diskp = ped_disk_new (*dev);
+        if (!*diskp)
+                goto error;
+
+        if (!ped_disk_type_check_feature((*diskp)->type, PED_DISK_TYPE_DISK_UUID)) {
+                ped_exception_throw (PED_EXCEPTION_ERROR, PED_EXCEPTION_CANCEL,
+                                     _("%s disk labels do not support disk uuid."),
+                                     (*diskp)->type->name);
+                goto error;
+        }
+
+        uint8_t* disk_uuid = ped_disk_get_uuid (*diskp);
+        if (!disk_uuid)
+                goto error;
+
+        static char buf[UUID_STR_LEN];
+        uuid_unparse_lower (disk_uuid, buf);
+        free (disk_uuid);
+
+        char* input = command_line_get_word (_("Disk uuid?"), buf, NULL, 0);
+        if (!input)
+                goto error;
+
+        uuid_t tmp;
+        if (uuid_parse (input, tmp) != 0 || uuid_is_null (tmp)) {
+                ped_exception_throw (PED_EXCEPTION_ERROR, PED_EXCEPTION_CANCEL,
+                                     _("Invalid uuid."));
+                goto error_free_input;
+        }
+
+        if (!ped_disk_set_uuid (*diskp, tmp))
+                goto error_free_input;
+
+        free (input);
+
+        if (!ped_disk_commit (*diskp))
+                goto error;
+        return 1;
+
+error_free_input:
+        free (input);
+error:
+        return 0;
+}
+
+
 static int
 do_disk_set (PedDevice** dev, PedDisk** diskp)
 {
@@ -2429,6 +2481,14 @@ _("disk_toggle [FLAG]                       toggle the state of FLAG on "
 "selected device"),
 NULL),
         str_list_create (disk_flag_msg, NULL), 1));
+
+command_register (commands, command_create (
+        str_list_create_unique ("disk_uuid", _("disk_uuid"), NULL),
+        do_disk_uuid,
+        str_list_create (
+_("disk_uuid UUID                           set UUID of disk"),
+NULL),
+        str_list_create (disk_uuid_msg, NULL), 1));
 
 command_register (commands, command_create (
 		str_list_create_unique ("set", _("set"), NULL),

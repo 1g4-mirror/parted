@@ -454,6 +454,7 @@ GNU Parted provides the following commands:
 * align-check::
 * disk_set::
 * disk_toggle::
+* disk_uuid::
 * help::
 * mklabel::
 * mkpart::
@@ -538,6 +539,25 @@ Set the PMBR's boot flag.
 @deffn Command disk_toggle @var{flag}
 
 Toggle the state of the disk flag.
+@end deffn
+
+@node disk_uuid
+@subsection disk_uuid
+@cindex disk_uuid, command description
+@cindex command description, disk_uuid
+
+@deffn Command disk_uuid @var{uuid}
+
+Set the UUID of the disk to @var{uuid}. This will only work if the disk
+label supports it (currently GPT). The @var{uuid} is a 36-character string in
+standard UUID format.
+
+Example:
+
+@example
+(parted) @kbd{disk_uuid 12345678-abcd-1234-abcd-1234567890ab}
+@end example
+
 @end deffn
 
 @node help

@@ -147,6 +147,10 @@ boot flag on the GPT's protective MBR partition.
 .B disk_toggle \fIflag\fP
 Toggle the state of the disk \fIflag\fP.
 .TP
+.B disk_uuid \fIuuid\fP
+Set the UUID of the disk to \fIuuid\fP. This will only work if the disk
+label supports it (currently GPT).
+.TP
 .B version
 Display version information and a copyright message.
 .RE
