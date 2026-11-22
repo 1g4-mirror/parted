@@ -1,0 +1,27 @@
+#!/usr/bin/python3
+# Rewrite the geometry stored in a SUN disklabel and fix the checksum:
+# sun-geometry FILE NTRKS NSECT PCYL
+
+import sys
+from struct import unpack_from, pack_into
+
+ntrks, nsect, pcyl = (int(a) for a in sys.argv[2:5])
+
+with open(sys.argv[1], 'rb+') as f:
+    label = bytearray(f.read(512))
+    magic = unpack_from(">H", label, 0x1FC)[0]
+    if magic != 0xDABE:
+        raise RuntimeError("Not a SUN disklabel. magic = 0x%04X" % magic)
+
+    pack_into('>H', label, 0x1A6, pcyl)   # pcylcount
+    pack_into('>H', label, 0x1B0, pcyl)   # ncyl (no alternates)
+    pack_into('>H', label, 0x1B4, ntrks)
+    pack_into('>H', label, 0x1B6, nsect)
+
+    csum = 0
+    for off in range(0, 0x1FE, 2):
+        csum ^= unpack_from(">H", label, off)[0]
+    pack_into('>H', label, 0x1FE, csum)
+
+    f.seek(0)
+    f.write(label)
