@@ -258,6 +258,7 @@ static int
 _check_geometry_sanity (PedDisk* disk, SunRawLabel* label)
 {
 	PedDevice*	dev = disk->dev;
+	PedSector	cyl_size;
 
 	if (PED_BE16_TO_CPU(label->nsect) == dev->hw_geom.sectors &&
 	    PED_BE16_TO_CPU(label->ntrks) == dev->hw_geom.heads)
@@ -267,6 +268,19 @@ _check_geometry_sanity (PedDisk* disk, SunRawLabel* label)
 	    * !!PED_BE16_TO_CPU(label->ntrks)
 	    * !!PED_BE16_TO_CPU(label->nsect) == 0)
 		return 0;
+
+	/* Linux makes up the geometry it reports, so a Sun label rarely
+	   matches it.  If the label's cylinders cover the device the way
+	   sun_alloc() would lay them out, the label is consistent: use its
+	   geometry without asking.  */
+	cyl_size = (PedSector) PED_BE16_TO_CPU(label->ntrks)
+		   * PED_BE16_TO_CPU(label->nsect);
+	if (PED_BE16_TO_CPU(label->pcylcount) == dev->length / cyl_size) {
+		dev->bios_geom.sectors = PED_BE16_TO_CPU(label->nsect);
+		dev->bios_geom.heads = PED_BE16_TO_CPU(label->ntrks);
+		dev->bios_geom.cylinders = PED_BE16_TO_CPU(label->pcylcount);
+		return 1;
+	}
 
 	if (PED_BE16_TO_CPU(label->nsect) != dev->bios_geom.sectors ||
 	    PED_BE16_TO_CPU(label->ntrks) != dev->bios_geom.heads) {
