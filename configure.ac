@@ -249,6 +249,7 @@ if test "$gl_gcc_warnings" = yes; then
   AC_DEFINE([GNULIB_PORTCHECK], [1], [enable some gnulib portability checks])
 fi
 
+gl_WARN_ADD([-fno-delete-null-pointer-checks])
 
 
 AC_CHECK_SIZEOF([off_t], [64], [
