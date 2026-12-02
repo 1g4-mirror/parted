@@ -2395,6 +2395,9 @@ int
 ped_disk_maximize_partition (PedDisk* disk, PedPartition* part,
 			     const PedConstraint* constraint)
 {
+	PED_ASSERT (disk != NULL);
+	PED_ASSERT (part != NULL);
+
 	PedGeometry	old_geom;
 	PedSector	global_min_start;
 	PedSector	global_max_end;
@@ -2402,9 +2405,6 @@ ped_disk_maximize_partition (PedDisk* disk, PedPartition* part,
 	PedSector	new_end;
 	PedPartition*	ext_part = ped_disk_extended_partition (disk);
 	PedConstraint*	constraint_any;
-
-	PED_ASSERT (disk != NULL);
-	PED_ASSERT (part != NULL);
 
 	if (part->type & PED_PARTITION_LOGICAL) {
 		PED_ASSERT (ext_part != NULL);

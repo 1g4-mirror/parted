@@ -562,11 +562,11 @@ beos_write (PedDevice* dev, const void* buffer, PedSector start,
 static PedSector
 beos_check (PedDevice* dev, void* buffer, PedSector start, PedSector count)
 {
+	PED_ASSERT(dev != NULL);
+
 	BEOSSpecific*	arch_specific = BEOS_SPECIFIC(dev);
 	PedSector		done = 0;
 	int				status;
-
-	PED_ASSERT(dev != NULL);
 
 	if (lseek(arch_specific->fd, start * dev->sector_size, SEEK_SET)
 		!= start * dev->sector_size)

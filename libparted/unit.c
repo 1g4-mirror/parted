@@ -195,12 +195,12 @@ ped_strdup (const char *str)
 char*
 ped_unit_format_custom_byte (const PedDevice* dev, PedSector byte, PedUnit unit)
 {
+	PED_ASSERT (dev != NULL);
+
 	char buf[100];
 	PedSector sector = byte / dev->sector_size;
 	double d, w;
 	int p;
-
-	PED_ASSERT (dev != NULL);
 
 	/* CHS has a special comma-separated format. */
 	if (unit == PED_UNIT_CHS) {

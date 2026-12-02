@@ -1824,13 +1824,11 @@ llseek (unsigned int fd, loff_t offset, unsigned int whence)
 static int
 _device_seek (const PedDevice* dev, PedSector sector)
 {
-        LinuxSpecific*  arch_specific;
-
-        PED_ASSERT (dev->sector_size % PED_SECTOR_SIZE_DEFAULT == 0);
         PED_ASSERT (dev != NULL);
+        PED_ASSERT (dev->sector_size % PED_SECTOR_SIZE_DEFAULT == 0);
         PED_ASSERT (!dev->external_mode);
 
-        arch_specific = LINUX_SPECIFIC (dev);
+        LinuxSpecific* arch_specific = LINUX_SPECIFIC (dev);
 
 #if SIZEOF_OFF_T < 8
         if (sizeof (off_t) < 8) {
@@ -1881,12 +1879,12 @@ static int
 linux_read (const PedDevice* dev, void* buffer, PedSector start,
             PedSector count)
 {
+        PED_ASSERT (dev != NULL);
+        PED_ASSERT (dev->sector_size % PED_SECTOR_SIZE_DEFAULT == 0);
+
         LinuxSpecific*          arch_specific = LINUX_SPECIFIC (dev);
         PedExceptionOption      ex_status;
         void*                   diobuf = NULL;
-
-        PED_ASSERT (dev != NULL);
-        PED_ASSERT (dev->sector_size % PED_SECTOR_SIZE_DEFAULT == 0);
 
         if (_get_linux_version() < KERNEL_VERSION (2,6,0)) {
                 /* Kludge.  This is necessary to read/write the last
@@ -2124,12 +2122,12 @@ linux_write (PedDevice* dev, const void* buffer, PedSector start,
 static PedSector
 linux_check (PedDevice* dev, void* buffer, PedSector start, PedSector count)
 {
+        PED_ASSERT(dev != NULL);
+
         LinuxSpecific*  arch_specific = LINUX_SPECIFIC (dev);
         PedSector       done = 0;
         int             status;
         void*           diobuf;
-
-        PED_ASSERT(dev != NULL);
 
         if (!_device_seek (dev, start))
                 return 0;

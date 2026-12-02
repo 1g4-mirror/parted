@@ -38,10 +38,9 @@
 int
 hfsc_can_use_geom (PedGeometry* geom)
 {
-	PedDevice* dev;
-
-	dev = geom->dev;
 	PED_ASSERT (geom != NULL);
+
+	PedDevice* dev = geom->dev;
 	PED_ASSERT (dev != NULL);
 
 	if (dev->sector_size != PED_SECTOR_SIZE_DEFAULT) {

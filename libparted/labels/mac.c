@@ -1491,10 +1491,10 @@ _disk_count_partitions (PedDisk* disk)
 static int
 add_metadata_part (PedDisk* disk, PedSector start, PedSector end)
 {
+	PED_ASSERT (disk != NULL);
+
 	PedPartition*		new_part;
 	PedConstraint*		constraint_any = ped_constraint_any (disk->dev);
-
-	PED_ASSERT (disk != NULL);
 
 	new_part = ped_partition_new (disk, PED_PARTITION_METADATA, NULL,
 				      start, end);

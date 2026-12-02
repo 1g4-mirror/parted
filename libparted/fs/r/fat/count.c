@@ -157,6 +157,9 @@ flag_traverse_fat (PedFileSystem* fs, const char* chain_name, FatCluster start,
 */
 static int
 flag_traverse_dir (FatTraverseInfo* trav_info) {
+	PED_ASSERT (trav_info != NULL);
+	PED_ASSERT (strlen(trav_info->dir_name) < 4083);
+
 	PedFileSystem*		fs = trav_info->fs;
 	FatDirEntry*		this_entry;
 	FatTraverseInfo*	subdir_trav_info;
@@ -164,9 +167,6 @@ flag_traverse_dir (FatTraverseInfo* trav_info) {
 	char*			file_name_start;
 	FatCluster		first_cluster;
 	PedSector		size;
-
-	PED_ASSERT (trav_info != NULL);
-	PED_ASSERT (strlen(trav_info->dir_name) < 4083);
 
 	strcpy (file_name, trav_info->dir_name);
 	file_name_start = file_name + strlen (file_name);
