@@ -180,7 +180,8 @@ fat_convert_directory (FatOpContext* ctx, FatTraverseInfo* old_trav,
 				&& old_dir_entry->name [0] != '.') {
 			sub_old_dir_trav
 			    = fat_traverse_directory (old_trav, old_dir_entry);
-			if (!sub_old_dir_trav) return 0;
+			if (!sub_old_dir_trav)
+				return 0;
 			sub_new_dir_trav
 			    = fat_traverse_directory (new_trav, new_dir_entry);
 			if (!sub_new_dir_trav) {

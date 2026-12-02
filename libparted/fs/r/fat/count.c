@@ -241,6 +241,8 @@ fat_collect_cluster_info (PedFileSystem* fs) {
 	if (fs_info->fat_type == FAT_TYPE_FAT32) {
 		trav_info = fat_traverse_begin (fs, fs_info->root_cluster,
 						"\\");
+		if (trav_info == NULL)
+			return 0;
 		if (!flag_traverse_dir (trav_info))
 			return 0;
 		if (!flag_traverse_fat (fs, "\\", fs_info->root_cluster,
