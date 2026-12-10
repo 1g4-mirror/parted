@@ -1353,7 +1353,7 @@ mac_partition_set_name (PedPartition* part, const char* name)
 	strncpy (mac_data->volume_name, name, 32);
 	mac_data->volume_name [32] = 0;
 	for (i = strlen (mac_data->volume_name) - 1;
-			mac_data->volume_name[i] == ' '; i--)
+			i >= 0 && mac_data->volume_name[i] == ' '; i--)
 		mac_data->volume_name [i] = 0;
 }
 
