@@ -2,6 +2,24 @@ GNU parted NEWS                                    -*- outline -*-
 
 * Noteworthy changes in release ?.? (????-??-??) [?]
 
+** New Features
+
+  Add command uuid to set UUID of partition on GPT
+
+  Add command disk_uuid to set UUID of disk on GPT
+
+** Bug Fixes
+
+  sun: Fix a problem with SUN disklabels and CHS not matching
+
+  Fix an index underflow in mac_partition_set_name (bcl)
+
+  Fix a problem with the compiler optimizing out null check PED_ASSERTS
+  if the variable was already de-referencd.
+
+  fat: Add explicit null check to fat resize
+
+  Fix t3000-resize-fs.sh mount failures by waiting for the device to appear
 
 * Noteworthy changes in release 3.8 (2026-09-23) [stable]
 
